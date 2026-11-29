@@ -217,10 +217,11 @@ public final class RibbonBuffer {
 
         int previous = ShaderSupport.previousProgram();
         IVertexArrayObject vao = null;
+        DirectTessellator tessellator = null;
         try {
             // 私有实例：全局捕获会替换共享 tessellator，同一帧里原版粒子绘制会抛
             // "Already tesselating!" 直接崩溃。容量按顶点计，留有充足余量。
-            DirectTessellator tessellator = new DirectTessellator(
+            tessellator = new DirectTessellator(
                     segmentCount * 4 * 32);
             tessellator.startDrawingQuads();
             float maxHalfWidth = 0.35F;
@@ -285,6 +286,16 @@ public final class RibbonBuffer {
             if (vao != null) {
                 try {
                     vao.delete();
+                } catch (Throwable ignored) {
+                    // Ignore cleanup failures.
+                }
+            }
+            // DirectTessellator(int) 内部是 MemoryUtilities.memAlloc(...)，
+            // 必须显式 delete() 才会释放这块堆外内存；uploadToVBO 只负责拷贝。
+            // 不调用的话每帧都会泄漏 1–4KB native 内存，高帧率下几小时就能耗尽系统内存。
+            if (tessellator != null) {
+                try {
+                    tessellator.delete();
                 } catch (Throwable ignored) {
                     // Ignore cleanup failures.
                 }
