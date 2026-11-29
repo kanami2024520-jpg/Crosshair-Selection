@@ -156,8 +156,9 @@ public final class FillBuffer {
 
         int previous = ShaderSupport.previousProgram();
         IVertexArrayObject vao = null;
+        DirectTessellator tessellator = null;
         try {
-            DirectTessellator tessellator = new DirectTessellator(
+            tessellator = new DirectTessellator(
                     quadCount * VERTICES_PER_QUAD * 32);
             tessellator.startDrawingQuads();
             for (int i = 0; i < quadCount; i++) {
@@ -202,6 +203,14 @@ public final class FillBuffer {
             if (vao != null) {
                 try {
                     vao.delete();
+                } catch (Throwable ignored) {
+                    // Ignore cleanup failures.
+                }
+            }
+            // 释放 DirectTessellator 的堆外缓冲；uploadToVBO 只做拷贝，不会释放。
+            if (tessellator != null) {
+                try {
+                    tessellator.delete();
                 } catch (Throwable ignored) {
                     // Ignore cleanup failures.
                 }
