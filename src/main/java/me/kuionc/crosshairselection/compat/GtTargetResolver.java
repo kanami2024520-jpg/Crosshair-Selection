@@ -63,15 +63,22 @@ public final class GtTargetResolver {
 
         MovingObjectPosition best = null;
         double bestDistance = Double.MAX_VALUE;
+        // 原命中点到眼睛的距离：任何修正都不能比它更远，否则射线会“穿透”机器
+        // 选中背面/侧面的覆盖板。
+        double vanillaDistance = vanilla.hitVec == null
+                ? Double.MAX_VALUE : eye.distanceTo(vanilla.hitVec);
+        double maxDistance = vanillaDistance + 0.05D;
 
-        // 覆盖板优先：它们比方块本体的碰撞盒更贴近实际瞄准位置。
-        for (int side = 0; side < 6; side++) {
-            AxisAlignedBB cover = GtCoverShapeProvider.getCoverBox(world, x, y, z, side);
-            if (cover == null) {
-                continue;
-            }
-            Candidate candidate = intersect(eye, end, cover, x, y, z, side, vanilla.sideHit);
-            if (candidate != null && candidate.distance < bestDistance) {
+        // 只看原命中面这一侧的覆盖板。
+        // 以前遍历六个面，从正面看背面有盖板的机器时，射线穿过机器会先碰到背板的内表面，
+        // 于是目标被换成背面的覆盖板。
+        AxisAlignedBB frontCover = vanilla.sideHit >= 0 && vanilla.sideHit < 6
+                ? GtCoverShapeProvider.getCoverBox(world, x, y, z, vanilla.sideHit) : null;
+        if (frontCover != null) {
+            Candidate candidate = intersect(eye, end, frontCover, x, y, z,
+                    vanilla.sideHit, vanilla.sideHit);
+            if (candidate != null && candidate.distance <= maxDistance
+                    && candidate.distance < bestDistance) {
                 bestDistance = candidate.distance;
                 best = candidate.toMop();
             }
@@ -82,7 +89,8 @@ public final class GtTargetResolver {
         // 的输入不同，可能算出两套形状，表现为“忽长忽短”。
         for (AxisAlignedBB box : GtPipeShapeProvider.getBoxes(world, x, y, z)) {
             Candidate candidate = intersect(eye, end, box, x, y, z, -1, vanilla.sideHit);
-            if (candidate != null && candidate.distance < bestDistance) {
+            if (candidate != null && candidate.distance <= maxDistance
+                    && candidate.distance < bestDistance) {
                 bestDistance = candidate.distance;
                 best = candidate.toMop();
             }
