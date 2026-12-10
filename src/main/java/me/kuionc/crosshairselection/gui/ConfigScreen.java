@@ -113,7 +113,7 @@ public class ConfigScreen extends SettingsScreen {
         buttonList.add(new GuiButton(SAVE, width / 2 - 145, footerY, 90, 18,
                 StatCollector.translateToLocal("crosshairselection.save")));
         buttonList.add(new GuiButton(CANCEL, width / 2 - 45, footerY, 90, 18,
-                StatCollector.translateToLocal("crosshairselection.back")));
+                StatCollector.translateToLocal("crosshairselection.cancel")));
         buttonList.add(new GuiButton(DEFAULTS, width / 2 + 55, footerY, 90, 18,
                 StatCollector.translateToLocal("crosshairselection.defaults")));
 

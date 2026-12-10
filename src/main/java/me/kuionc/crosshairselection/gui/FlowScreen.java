@@ -97,8 +97,6 @@ public class FlowScreen extends SettingsScreen {
                             flow.endCorner + 1)));
 
             // Sweep settings only make sense in sweep mode; they grey out otherwise.
-            add(new OptionSlider(PROGRESS, left, groupY + row, SettingsLayout.COLUMN_WIDTH, 18, 0.0F, 1.0F,
-                    flow.progress, false, 2, "crosshairselection.flow_progress", this));
             add(new OptionSlider(SWEEP_SOFTNESS, left, groupY + row * 2, SettingsLayout.COLUMN_WIDTH, 18,
                     0.01F, 1.0F, flow.sweepSoftness, false, 2,
                     "crosshairselection.flow_sweep_softness", this));
@@ -123,7 +121,7 @@ public class FlowScreen extends SettingsScreen {
             }
             boolean common = id == MODE;
             boolean cornerOnly = id == START_CORNER || id == END_CORNER;
-            boolean sweepOnly = id == PROGRESS || id == SWEEP_SOFTNESS;
+            boolean sweepOnly = id == SWEEP_SOFTNESS;
             boolean active = flow.mode != FlowSettings.Mode.OFF;
             if (cornerOnly) {
                 active = flow.direction == FlowSettings.Direction.CORNER_TO_CORNER;
@@ -263,9 +261,6 @@ public class FlowScreen extends SettingsScreen {
                 break;
             case SWEEP_SOFTNESS:
                 flow.sweepSoftness = value;
-                break;
-            case PROGRESS:
-                flow.progress = value;
                 break;
             default:
                 break;

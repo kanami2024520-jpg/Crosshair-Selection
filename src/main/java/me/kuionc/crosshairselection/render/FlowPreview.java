@@ -40,7 +40,8 @@ public final class FlowPreview {
         int rgb = hueAt(flow, phase, coord);
         if (flow.mode == FlowSettings.Mode.SWEEP) {
             double along = along(flow, coord);
-            double d = along - flow.progress;
+            // 与着色器一致：扫光进度由时间自动推进。
+            double d = along - phase;
             double softness = Math.max(flow.sweepSoftness, 0.001D);
             double mask = d <= 0.0D ? 1.0D : 1.0D - smoothstep(0.0D, softness, d);
             rgb = mix(baseColour & 0xFFFFFF, rgb, mask);
