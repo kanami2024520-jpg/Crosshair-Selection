@@ -39,6 +39,12 @@ public class FlowScreen extends SettingsScreen {
     private static final int START_CORNER = 41;
     private static final int END_CORNER = 42;
 
+    // 填充相关（只出现在选框标签页）
+    private static final int FILL = 50;
+    private static final int BLINK = 51;
+    private static final int BLINK_ALPHA = 52;
+    private static final int BLINK_SPEED = 53;
+
     private static final int GROUP_Y = 46;
 
     private final GuiScreen parent;
@@ -64,50 +70,69 @@ public class FlowScreen extends SettingsScreen {
         add(modeButton(TAB_CROSSHAIR, tabStart + tabWidth, 20, tabWidth,
                 "crosshairselection.tab.crosshair", tab == TAB_CROSSHAIR));
 
+        // 单列左对齐：所有控件排在左侧，间距统一，不再分左右两列。
         int left = 4;
-        int right = width - 154;
         int y = GROUP_Y;
         int row = SettingsLayout.ROW_STEP;
+        int colW = SettingsLayout.COLUMN_WIDTH;
 
-        // Left column: what the gradient is and which way it travels.
-        add(new GuiButton(MODE, left, y, SettingsLayout.COLUMN_WIDTH, 18,
+        add(new GuiButton(MODE, left, y, colW, 18,
                 StatCollector.translateToLocalFormatted("crosshairselection.flow_mode",
                         StatCollector.translateToLocal(modeKey(flow.mode)))));
-        add(new GuiButton(COLOUR_EDITOR, left, y + row, SettingsLayout.COLUMN_WIDTH, 18,
+        add(new GuiButton(COLOUR_EDITOR, left, y + row, colW, 18,
                 StatCollector.translateToLocal("crosshairselection.flow_colour")));
-        add(new GuiButton(DIRECTION, left, y + row * 2, SettingsLayout.COLUMN_WIDTH, 18,
+        add(new GuiButton(DIRECTION, left, y + row * 2, colW, 18,
                 StatCollector.translateToLocalFormatted("crosshairselection.flow_direction",
                         StatCollector.translateToLocal(directionKey(flow.direction)))));
-
-        // Right column: timing, motion curve and colour layout.
-        add(new OptionSlider(SPEED, right, y, SettingsLayout.COLUMN_WIDTH, 18, 0.0F, 2000.0F,
+        add(new OptionSlider(SPEED, left, y + row * 3, colW, 18, 0.0F, 2000.0F,
                 flow.speed, true, "crosshairselection.flow_speed", this));
-        add(new GuiButton(MOTION, right, y + row, SettingsLayout.COLUMN_WIDTH, 18,
+        add(new GuiButton(MOTION, left, y + row * 4, colW, 18,
                 StatCollector.translateToLocalFormatted("crosshairselection.flow_motion",
                         StatCollector.translateToLocal(motionKey(flow.motion)))));
-        // 亮度 / 透明度 / 色带密度都在「颜色」子页面里，和色盘对齐。
 
         if (tab == TAB_SELECTION) {
-            int groupY = y + row * 4;
-            add(new GuiButton(START_CORNER, left, groupY, 73, 18,
+            int cornerY = y + row * 5;
+            add(new GuiButton(START_CORNER, left, cornerY, 73, 18,
                     StatCollector.translateToLocalFormatted("crosshairselection.flow_corner_start",
                             flow.startCorner + 1)));
-            add(new GuiButton(END_CORNER, left + 77, groupY, 73, 18,
+            add(new GuiButton(END_CORNER, left + 77, cornerY, 73, 18,
                     StatCollector.translateToLocalFormatted("crosshairselection.flow_corner_end",
                             flow.endCorner + 1)));
 
-            // Sweep settings only make sense in sweep mode; they grey out otherwise.
-            add(new OptionSlider(SWEEP_SOFTNESS, left, groupY + row * 2, SettingsLayout.COLUMN_WIDTH, 18,
+            add(new OptionSlider(SWEEP_SOFTNESS, left, cornerY + row, colW, 18,
                     0.01F, 1.0F, flow.sweepSoftness, false, 2,
                     "crosshairselection.flow_sweep_softness", this));
 
+            // 填充设置并入本页，不再单独开子页面。
+            final Condition fillOn = new Condition() {
+                @Override
+                public boolean test() {
+                    return SelectionBoxConfig.showFill;
+                }
+            };
+            final Condition blinkOn = new Condition() {
+                @Override
+                public boolean test() {
+                    return SelectionBoxConfig.showFill && SelectionBoxConfig.blink;
+                }
+            };
+            add(new GuiButton(FILL, left, cornerY + row * 2, colW, 18,
+                    StatCollector.translateToLocalFormatted("crosshairselection.fill",
+                            onOff(SelectionBoxConfig.showFill))));
+            add(new GuiButton(BLINK, left, cornerY + row * 3, colW, 18,
+                    StatCollector.translateToLocalFormatted("crosshairselection.blink",
+                            onOff(SelectionBoxConfig.blink))), fillOn);
+            add(new OptionSlider(BLINK_ALPHA, left, cornerY + row * 4, colW, 18, 0, 255,
+                    SelectionBoxConfig.blinkAlpha, true, "crosshairselection.blink_alpha", this), fillOn);
+            add(new OptionSlider(BLINK_SPEED, left, cornerY + row * 5, colW, 18, 0.0F, 1.0F,
+                    SelectionBoxConfig.blinkSpeed, false, 2, "crosshairselection.blink_speed", this), blinkOn);
         } else if (flow.mode == FlowSettings.Mode.SWEEP) {
             // Older saves may still hold sweep/glint values for the crosshair; fall back to flow.
             flow.mode = FlowSettings.Mode.FLOW;
         }
 
         add(new GuiButton(BACK, width / 2 - 75, height - 26, 150, 18,
-                StatCollector.translateToLocal("crosshairselection.back")));
+                StatCollector.translateToLocal("crosshairselection.ok")));
         applyDependencies(flow);
         refreshEnabledStates();
     }
@@ -116,7 +141,7 @@ public class FlowScreen extends SettingsScreen {
     private void applyDependencies(FlowSettings flow) {
         for (GuiButton button : buttonList) {
             int id = button.id;
-            if (id < MODE || id == BACK) {
+            if (id < MODE || id == BACK || id >= FILL) {
                 continue;
             }
             boolean common = id == MODE;
@@ -180,6 +205,10 @@ public class FlowScreen extends SettingsScreen {
             default:
                 return "crosshairselection.flow_direction.forward";
         }
+    }
+
+    private static String onOff(boolean value) {
+        return StatCollector.translateToLocal(value ? "crosshairselection.on" : "crosshairselection.off");
     }
 
     private static String motionKey(FlowSettings.Motion motion) {
@@ -247,6 +276,18 @@ public class FlowScreen extends SettingsScreen {
                 button.displayString = StatCollector.translateToLocalFormatted(
                         "crosshairselection.flow_motion", StatCollector.translateToLocal(motionKey(flow.motion)));
                 break;
+            case FILL:
+                SelectionBoxConfig.showFill = !SelectionBoxConfig.showFill;
+                button.displayString = StatCollector.translateToLocalFormatted(
+                        "crosshairselection.fill", onOff(SelectionBoxConfig.showFill));
+                refreshEnabledStates();
+                break;
+            case BLINK:
+                SelectionBoxConfig.blink = !SelectionBoxConfig.blink;
+                button.displayString = StatCollector.translateToLocalFormatted(
+                        "crosshairselection.blink", onOff(SelectionBoxConfig.blink));
+                refreshEnabledStates();
+                break;
             default:
                 break;
         }
@@ -261,6 +302,12 @@ public class FlowScreen extends SettingsScreen {
                 break;
             case SWEEP_SOFTNESS:
                 flow.sweepSoftness = value;
+                break;
+            case BLINK_ALPHA:
+                SelectionBoxConfig.blinkAlpha = Math.round(value);
+                break;
+            case BLINK_SPEED:
+                SelectionBoxConfig.blinkSpeed = value;
                 break;
             default:
                 break;

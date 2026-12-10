@@ -31,16 +31,13 @@ public class ConfigScreen extends SettingsScreen {
     private static final int SELECTION_LINK = 7;
     private static final int SELECTION_HIDDEN = 8;
     private static final int SELECTION_MARGIN = 19;
-    private static final int SELECTION_RAINBOW_SPEED = 11;
     private static final int SELECTION_SMOOTH = 12;
     private static final int SELECTION_TRANSITION = 13;
     private static final int SELECTION_GT_SETTINGS = 14;
     private static final int SELECTION_TEXTURE_SIZE = 15;
     private static final int SELECTION_ANTI_ALIAS = 40;
-    private static final int SELECTION_FILL_SETTINGS = 53;
     private static final int SELECTION_TARGET_STABILITY = 60;
     private static final int SELECTION_TRANSITION_MODE = 61;
-    private static final int CROSSHAIR_VISIBILITY_SETTINGS = 54;
     private static final int CROSSHAIR_EXTRA_SETTINGS = 55;
     private static final int SELECTION_BREAK_PROGRESS = 42;
     private static final int SELECTION_BREAK_STYLE = 47;
@@ -61,7 +58,6 @@ public class ConfigScreen extends SettingsScreen {
     private static final int CROSSHAIR_DOT = 30;
     private static final int CROSSHAIR_DOT_COLOUR = 31;
     private static final int CROSSHAIR_RAINBOW = 32;
-    private static final int CROSSHAIR_RAINBOW_SPEED = 33;
     private static final int CROSSHAIR_VISIBLE = 34;
     private static final int CROSSHAIR_TIC_CROSSHAIR = 39;
     private static final int CROSSHAIR_ANTI_ALIAS = 41;
@@ -141,13 +137,6 @@ public class ConfigScreen extends SettingsScreen {
                 return SelectionBoxConfig.enabled;
             }
         };
-        Condition flowOn = and(selectionOn, new Condition() {
-            @Override
-            public boolean test() {
-                return SelectionBoxConfig.flow.mode != FlowSettings.Mode.OFF;
-            }
-        });
-
         int half = (colW - Math.max(2, rowH / 10)) / 2;
 
         // 左列：外观与流动
@@ -160,11 +149,8 @@ public class ConfigScreen extends SettingsScreen {
                 SelectionBoxConfig.thickness, false, "crosshairselection.thickness", this), colW),
                 selectionOn);
         left.group();
-        add(left.place(new GuiButton(SELECTION_FILL_SETTINGS, 0, 0, colW, 18,
-                StatCollector.translateToLocal("crosshairselection.fill_settings")), colW), selectionOn);
-        add(left.place(flowButton(SELECTION_RAINBOW, 0, 0, colW, SelectionBoxConfig.flow), colW));
-        add(left.place(new OptionSlider(SELECTION_RAINBOW_SPEED, 0, 0, colW, 18, 0, 2000,
-                SelectionBoxConfig.flow.speed, true, "crosshairselection.flow_speed", this), colW), flowOn);
+        add(left.place(new GuiButton(SELECTION_RAINBOW, 0, 0, colW, 18,
+                StatCollector.translateToLocal("crosshairselection.selection_style")), colW), selectionOn);
         left.group();
         add(left.place(new GuiButton(SELECTION_GT_SETTINGS, 0, 0, colW, 18,
                 StatCollector.translateToLocal("crosshairselection.gt_overlay_settings")), colW));
@@ -258,13 +244,6 @@ public class ConfigScreen extends SettingsScreen {
                 return CrosshairConfig.dot;
             }
         });
-        Condition flowOn = and(crosshairOn, new Condition() {
-            @Override
-            public boolean test() {
-                return CrosshairConfig.flow.mode != FlowSettings.Mode.OFF;
-            }
-        });
-
         int half = (colW - Math.max(2, rowH / 10)) / 2;
 
         // 左列：形状
@@ -292,18 +271,14 @@ public class ConfigScreen extends SettingsScreen {
         add(left.place(new OptionSlider(CROSSHAIR_ROTATION, 0, 0, colW, 18, 0, 360,
                 CrosshairConfig.rotation, true, "crosshairselection.rotation", this), colW), crosshairOn);
 
-        // 右列：显示条件与流光入口，其余细节在「准星详情」子页面
-        add(right.place(new GuiButton(CROSSHAIR_VISIBILITY_SETTINGS, 0, 0, colW, 18,
-                StatCollector.translateToLocal("crosshairselection.visibility_settings")), colW));
+        // 样式与兼容选项放左侧；右侧只留「准星详情」入口。
+        left.group();
+        add(left.place(new GuiButton(CROSSHAIR_RAINBOW, 0, 0, colW, 18,
+                StatCollector.translateToLocal("crosshairselection.crosshair_style")), colW), crosshairOn);
+        add(left.place(toggle(CROSSHAIR_TIC_CROSSHAIR, 0, 0, colW, "crosshairselection.tic_short",
+                CrosshairConfig.ticKeepCustomCrosshair), colW), crosshairOn);
         add(right.place(new GuiButton(CROSSHAIR_EXTRA_SETTINGS, 0, 0, colW, 18,
                 StatCollector.translateToLocal("crosshairselection.crosshair_extra")), colW));
-        right.group();
-        add(right.place(flowButton(CROSSHAIR_RAINBOW, 0, 0, colW, CrosshairConfig.flow), colW));
-        add(right.place(new OptionSlider(CROSSHAIR_RAINBOW_SPEED, 0, 0, colW, 18, 0, 2000,
-                CrosshairConfig.flow.speed, true, "crosshairselection.flow_speed", this), colW), flowOn);
-        right.group();
-        add(right.place(toggle(CROSSHAIR_TIC_CROSSHAIR, 0, 0, colW, "crosshairselection.tic_short",
-                CrosshairConfig.ticKeepCustomCrosshair), colW), crosshairOn);
 
         int footer = FlowLayout.footerTop(height);
         left.fitTo(FlowLayout.contentTop(height), footer);
@@ -573,17 +548,9 @@ public class ConfigScreen extends SettingsScreen {
                 button.displayString = StatCollector.translateToLocalFormatted(
                         "crosshairselection.smooth_transition", onOff(SelectionBoxConfig.smoothTransition));
                 break;
-            case SELECTION_FILL_SETTINGS:
-                childOpen = true;
-                mc.displayGuiScreen(new FillScreen(this));
-                break;
             case CROSSHAIR_EXTRA_SETTINGS:
                 childOpen = true;
                 mc.displayGuiScreen(new CrosshairExtraScreen(this));
-                break;
-            case CROSSHAIR_VISIBILITY_SETTINGS:
-                childOpen = true;
-                mc.displayGuiScreen(new VisibilityScreen(this));
                 break;
             case SELECTION_GT_SETTINGS:
                 childOpen = true;
@@ -621,9 +588,6 @@ public class ConfigScreen extends SettingsScreen {
             case SELECTION_MARGIN:
                 SelectionBoxConfig.outlineMargin = Math.round(value * 1000.0F) / 1000.0F;
                 break;
-            case SELECTION_RAINBOW_SPEED:
-                SelectionBoxConfig.flow.speed = Math.round(value);
-                break;
             case CROSSHAIR_WIDTH:
                 CrosshairConfig.width = value;
                 break;
@@ -639,9 +603,6 @@ public class ConfigScreen extends SettingsScreen {
                 break;
             case CROSSHAIR_ROTATION:
                 CrosshairConfig.rotation = Math.round(value);
-                break;
-            case CROSSHAIR_RAINBOW_SPEED:
-                CrosshairConfig.flow.speed = Math.round(value);
                 break;
             case CROSSHAIR_FEEDBACK_STRENGTH:
                 CrosshairConfig.feedbackStrength = value;
