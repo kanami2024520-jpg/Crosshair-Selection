@@ -103,11 +103,14 @@ public final class ShaderSupport {
             GL20.glUniform4f(colourLocation,
                     flow.hueStart, flow.hueRange, flow.saturation, flow.brightness);
         }
-        uniform(program, "uFlowPhase", phase(flow, now));
+        float flowPhase = phase(flow, now);
+        uniform(program, "uFlowPhase", flowPhase);
         uniform(program, "uFlowMotion", flow.motion.ordinal());
         uniform(program, "uFlowDensity", Math.max(flow.bandDensity, 0.01F));
         uniform(program, "uFlowSoftness", Math.max(flow.sweepSoftness, 0.001F));
-        uniform(program, "uFlowProgress", progress);
+        // 扫光：进度随时间自动推进（0 -> 1 循环），不再依赖手动滑杆。
+        float sweepProgress = flow.mode == FlowSettings.Mode.SWEEP ? flowPhase : progress;
+        uniform(program, "uFlowProgress", sweepProgress);
         uniform(program, "uFlowOpacity", Math.max(0.0F, Math.min(1.0F, flow.opacity)));
 
         // Sweep axis and direction depend on the configured travel mode.

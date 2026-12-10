@@ -34,6 +34,11 @@ public class CrosshairExtraScreen extends SettingsScreen {
     private static final int BOW_INDICATOR = 11;
     private static final int BOW_POSITION = 12;
 
+    private static final int VISIBLE = 13;
+    private static final int VISIBLE_F1 = 14;
+    private static final int VISIBLE_DEBUG = 15;
+    private static final int VISIBLE_THIRD = 16;
+
     private final GuiScreen parent;
     private Snapshot snapshot;
     private boolean saved;
@@ -97,6 +102,16 @@ public class CrosshairExtraScreen extends SettingsScreen {
         add(left.place(toggle(DOT, 0, 0, "crosshairselection.dot", CrosshairConfig.dot), colW), crosshairOn);
         add(left.place(new ColorButton(DOT_COLOUR, 0, 0, colW, 18, CrosshairConfig.dotColour,
                 colourLabel("crosshairselection.colour.crosshair_dot", CrosshairConfig.dotColour)), colW), dotOn);
+        left.group();
+        // 显示条件原先单独一页，按钮不多，直接并入详情页左侧。
+        add(left.place(toggle(VISIBLE, 0, 0, "crosshairselection.visible",
+                CrosshairConfig.visibleDefault), colW));
+        add(left.place(toggle(VISIBLE_F1, 0, 0, "crosshairselection.visible_f1",
+                CrosshairConfig.visibleHiddenGui), colW));
+        add(left.place(toggle(VISIBLE_DEBUG, 0, 0, "crosshairselection.visible_debug",
+                CrosshairConfig.visibleDebug), colW));
+        add(left.place(toggle(VISIBLE_THIRD, 0, 0, "crosshairselection.visible_third",
+                CrosshairConfig.visibleThirdPerson), colW));
 
         // 右列：交互反馈与蓄力
         add(right.place(new GuiButton(FEEDBACK_STYLE, 0, 0, colW, 18,
@@ -136,9 +151,9 @@ public class CrosshairExtraScreen extends SettingsScreen {
         left.fitTo(top, footerY);
         right.fitTo(top, footerY);
         add(new GuiButton(SAVE, width / 2 - 145, footerY, 90, 18,
-                StatCollector.translateToLocal("crosshairselection.save")));
+                StatCollector.translateToLocal("crosshairselection.ok")));
         add(new GuiButton(CANCEL, width / 2 - 45, footerY, 90, 18,
-                StatCollector.translateToLocal("crosshairselection.back")));
+                StatCollector.translateToLocal("crosshairselection.cancel")));
         add(new GuiButton(DEFAULTS, width / 2 + 55, footerY, 90, 18,
                 StatCollector.translateToLocal("crosshairselection.defaults")));
         refreshEnabledStates();
@@ -182,6 +197,26 @@ public class CrosshairExtraScreen extends SettingsScreen {
                 CrosshairConfig.dot = !CrosshairConfig.dot;
                 button.displayString = StatCollector.translateToLocalFormatted(
                         "crosshairselection.dot", onOff(CrosshairConfig.dot));
+                break;
+            case VISIBLE:
+                CrosshairConfig.visibleDefault = !CrosshairConfig.visibleDefault;
+                button.displayString = StatCollector.translateToLocalFormatted(
+                        "crosshairselection.visible", onOff(CrosshairConfig.visibleDefault));
+                break;
+            case VISIBLE_F1:
+                CrosshairConfig.visibleHiddenGui = !CrosshairConfig.visibleHiddenGui;
+                button.displayString = StatCollector.translateToLocalFormatted(
+                        "crosshairselection.visible_f1", onOff(CrosshairConfig.visibleHiddenGui));
+                break;
+            case VISIBLE_DEBUG:
+                CrosshairConfig.visibleDebug = !CrosshairConfig.visibleDebug;
+                button.displayString = StatCollector.translateToLocalFormatted(
+                        "crosshairselection.visible_debug", onOff(CrosshairConfig.visibleDebug));
+                break;
+            case VISIBLE_THIRD:
+                CrosshairConfig.visibleThirdPerson = !CrosshairConfig.visibleThirdPerson;
+                button.displayString = StatCollector.translateToLocalFormatted(
+                        "crosshairselection.visible_third", onOff(CrosshairConfig.visibleThirdPerson));
                 break;
             case BOW_FEEDBACK:
                 CrosshairConfig.bowChargeFeedback = !CrosshairConfig.bowChargeFeedback;
@@ -254,6 +289,10 @@ public class CrosshairExtraScreen extends SettingsScreen {
                             CrosshairConfig.bowChargeFeedback = true;
                             CrosshairConfig.bowChargeIndicator =
                                     me.kuionc.crosshairselection.config.BowChargeIndicator.NUMBER;
+                            CrosshairConfig.visibleDefault = true;
+                            CrosshairConfig.visibleHiddenGui = true;
+                            CrosshairConfig.visibleDebug = true;
+                            CrosshairConfig.visibleThirdPerson = false;
                             mc.displayGuiScreen(new CrosshairExtraScreen(parent));
                         }));
                 break;
@@ -327,6 +366,10 @@ public class CrosshairExtraScreen extends SettingsScreen {
         private final float returnSpeed;
         private final boolean bowFeedback;
         private final Object bowIndicator;
+        private final boolean visible;
+        private final boolean visibleF1;
+        private final boolean visibleDebug;
+        private final boolean visibleThird;
 
         Snapshot() {
             outline = CrosshairConfig.outline;
@@ -340,6 +383,10 @@ public class CrosshairExtraScreen extends SettingsScreen {
             returnSpeed = CrosshairConfig.returnSpeed;
             bowFeedback = CrosshairConfig.bowChargeFeedback;
             bowIndicator = CrosshairConfig.bowChargeIndicator;
+            visible = CrosshairConfig.visibleDefault;
+            visibleF1 = CrosshairConfig.visibleHiddenGui;
+            visibleDebug = CrosshairConfig.visibleDebug;
+            visibleThird = CrosshairConfig.visibleThirdPerson;
         }
 
         void restore() {
@@ -356,6 +403,10 @@ public class CrosshairExtraScreen extends SettingsScreen {
             CrosshairConfig.bowChargeFeedback = bowFeedback;
             CrosshairConfig.bowChargeIndicator =
                     (me.kuionc.crosshairselection.config.BowChargeIndicator) bowIndicator;
+            CrosshairConfig.visibleDefault = visible;
+            CrosshairConfig.visibleHiddenGui = visibleF1;
+            CrosshairConfig.visibleDebug = visibleDebug;
+            CrosshairConfig.visibleThirdPerson = visibleThird;
         }
     }
 }
