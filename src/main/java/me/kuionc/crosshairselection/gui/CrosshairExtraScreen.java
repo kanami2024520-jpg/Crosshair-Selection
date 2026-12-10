@@ -112,19 +112,6 @@ public class CrosshairExtraScreen extends SettingsScreen {
                 CrosshairConfig.visibleDebug), colW));
         add(left.place(toggle(VISIBLE_THIRD, 0, 0, "crosshairselection.visible_third",
                 CrosshairConfig.visibleThirdPerson), colW));
-        left.group();
-        add(left.place(new GuiButton(BOW_POSITION, 0, 0, colW, 18,
-                StatCollector.translateToLocalFormatted("crosshairselection.hud_position",
-                        StatCollector.translateToLocal(
-                                CrosshairConfig.bowIndicatorPosition.getTranslationKey()))), colW),
-                new Condition() {
-                    @Override
-                    public boolean test() {
-                        return CrosshairConfig.enabled
-                                && CrosshairConfig.bowChargeIndicator
-                                != me.kuionc.crosshairselection.config.BowChargeIndicator.NONE;
-                    }
-                });
 
         // 右列：交互反馈与蓄力
         add(right.place(new GuiButton(FEEDBACK_STYLE, 0, 0, colW, 18,
@@ -147,6 +134,18 @@ public class CrosshairExtraScreen extends SettingsScreen {
                 StatCollector.translateToLocalFormatted("crosshairselection.bow_indicator",
                         StatCollector.translateToLocal(CrosshairConfig.bowChargeIndicator.getTranslationKey()))),
                 half), crosshairOn);
+        add(right.place(new GuiButton(BOW_POSITION, 0, 0, colW, 18,
+                StatCollector.translateToLocalFormatted("crosshairselection.hud_position",
+                        StatCollector.translateToLocal(
+                                CrosshairConfig.bowIndicatorPosition.getTranslationKey()))), colW),
+                new Condition() {
+                    @Override
+                    public boolean test() {
+                        return CrosshairConfig.enabled
+                                && CrosshairConfig.bowChargeIndicator
+                                != me.kuionc.crosshairselection.config.BowChargeIndicator.NONE;
+                    }
+                });
 
         int footerY = FlowLayout.footerTop(height);
         left.fitTo(top, footerY);

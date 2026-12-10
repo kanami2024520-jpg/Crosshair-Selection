@@ -224,7 +224,6 @@ public class ConfigScreen extends SettingsScreen {
         int margin = 4;
 
         FlowLayout left = new FlowLayout(margin, top, colW, rowH);
-        FlowLayout right = new FlowLayout(width - colW - margin, top, colW, rowH);
 
         Condition crosshairOn = new Condition() {
             @Override
@@ -232,20 +231,6 @@ public class ConfigScreen extends SettingsScreen {
                 return CrosshairConfig.enabled && CrosshairConfig.type != CrosshairType.DEFAULT;
             }
         };
-        Condition outlineOn = and(crosshairOn, new Condition() {
-            @Override
-            public boolean test() {
-                return CrosshairConfig.outline;
-            }
-        });
-        Condition dotOn = and(crosshairOn, new Condition() {
-            @Override
-            public boolean test() {
-                return CrosshairConfig.dot;
-            }
-        });
-        int half = (colW - Math.max(2, rowH / 10)) / 2;
-
         // 左列：形状
         add(left.place(toggle(CROSSHAIR_ENABLED, 0, 0, "crosshairselection.enabled",
                 CrosshairConfig.enabled), colW));
@@ -271,18 +256,17 @@ public class ConfigScreen extends SettingsScreen {
         add(left.place(new OptionSlider(CROSSHAIR_ROTATION, 0, 0, colW, 18, 0, 360,
                 CrosshairConfig.rotation, true, "crosshairselection.rotation", this), colW), crosshairOn);
 
-        // 样式与兼容选项放左侧；右侧只留「准星详情」入口。
+        // 样式、兼容与详情入口统一放左侧。
         left.group();
         add(left.place(new GuiButton(CROSSHAIR_RAINBOW, 0, 0, colW, 18,
                 StatCollector.translateToLocal("crosshairselection.crosshair_style")), colW), crosshairOn);
         add(left.place(toggle(CROSSHAIR_TIC_CROSSHAIR, 0, 0, colW, "crosshairselection.tic_short",
                 CrosshairConfig.ticKeepCustomCrosshair), colW), crosshairOn);
-        add(right.place(new GuiButton(CROSSHAIR_EXTRA_SETTINGS, 0, 0, colW, 18,
+        add(left.place(new GuiButton(CROSSHAIR_EXTRA_SETTINGS, 0, 0, colW, 18,
                 StatCollector.translateToLocal("crosshairselection.crosshair_extra")), colW));
 
         int footer = FlowLayout.footerTop(height);
         left.fitTo(FlowLayout.contentTop(height), footer);
-        right.fitTo(FlowLayout.contentTop(height), footer);
         refreshEnabledStates();
     }
 
