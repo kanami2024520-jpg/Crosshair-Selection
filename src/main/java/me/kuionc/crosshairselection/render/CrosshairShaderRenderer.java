@@ -110,7 +110,7 @@ public final class CrosshairShaderRenderer {
     /**
      * 纯渲染入口：形状全部由参数决定，不读取任何玩家或反馈状态。
      *
-     * @param guiScale       GUI 缩放，用于把「GUI 像素」的反馈量换算成物理像素
+     * @param scale         实际 GUI 缩放，用于把「GUI 像素」的反馈量换算成物理像素
      * @param centreX        准星中心 X（物理像素）
      * @param centreY        准星中心 Y（物理像素，从屏幕底部量起）
      * @param half           半个臂厚（物理像素）
@@ -118,7 +118,7 @@ public final class CrosshairShaderRenderer {
      * @param bowOpen01      拉弓张开程度，0 = 闭合（按设置的间隙），1 = 最大张开
      * @param feedbackLevel  点击反馈状态，0 = 静止
      */
-    public static void draw(int guiScale, float centreX, float centreY, float half, float gap,
+    public static void draw(float scale, float centreX, float centreY, float half, float gap,
                             float armX, float armY, float outline, float rotationDegrees,
                             int colour, int outlineColour, int dotColour, boolean dot,
                             boolean flow, float flowSpeed, float progress,
@@ -170,11 +170,11 @@ public final class CrosshairShaderRenderer {
         // Separation is bounded by MAX_EXPAND so the crosshair never leaves its neighbourhood.
         if (uGapBoost >= 0) {
             float separation = spreadStyle ? level * CrosshairFeedback.MAX_EXPAND_GUI_PIXELS : 0.0F;
-            GL20.glUniform1f(uGapBoost, separation * guiScale);
+            GL20.glUniform1f(uGapBoost, separation * scale);
         }
         // 拉弓只改间隙：0 = 完全按设置的间隙，1 = 最大张开。每帧都上传，避免上一帧的值残留。
         if (uBowOpen >= 0) {
-            GL20.glUniform1f(uBowOpen, clamp01(bowOpen01) * BOW_MAX_OPEN_GUI_PIXELS * guiScale);
+            GL20.glUniform1f(uBowOpen, clamp01(bowOpen01) * BOW_MAX_OPEN_GUI_PIXELS * scale);
         }
         // 反馈样式（弓式/波纹）仍用 uWaveScale 做整体缩放，与拉弓互不影响。
         if (uWaveScale >= 0) {

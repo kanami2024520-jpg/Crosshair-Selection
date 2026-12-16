@@ -6,6 +6,7 @@ import me.kuionc.crosshairselection.config.SelectionBoxConfig;
 import me.kuionc.crosshairselection.render.CrosshairRenderer;
 import me.kuionc.crosshairselection.render.FlowPreview;
 import me.kuionc.crosshairselection.render.GtFaceGeometry;
+import me.kuionc.crosshairselection.render.GuiMetrics;
 import me.kuionc.crosshairselection.render.SelectionBoxRenderer;
 import me.kuionc.crosshairselection.render.RenderBackend;
 import me.kuionc.crosshairselection.render.RenderHelper;
@@ -289,11 +290,15 @@ public final class PreviewPanel {
         }
     }
 
-    /** GUI scale, so physical-pixel settings map to the same visual size as in game. */
+    /** Actual GUI scale, so physical-pixel settings map to the same visual size in game. */
     private static float guiScale() {
-        return Math.max(1, new ScaledResolution(McRef.get(),
-                McRef.get().displayWidth, McRef.get().displayHeight)
-                .getScaleFactor());
+        net.minecraft.client.Minecraft minecraft = McRef.get();
+        if (minecraft == null) {
+            return 1.0F;
+        }
+        ScaledResolution resolution = new ScaledResolution(minecraft,
+                minecraft.displayWidth, minecraft.displayHeight);
+        return Math.max(1.0F, GuiMetrics.scaleX(minecraft, resolution));
     }
 
     /** Face u (0..1) to preview pixels; v runs downwards on screen, matching the world face. */

@@ -45,10 +45,6 @@ public class CrosshairRenderer {
         return McRef.get();
     }
 
-    private int guiScale = 1;
-    private float originX;
-    private float originY;
-
     @SubscribeEvent
     public void onRenderTick(TickEvent.RenderTickEvent event) {
         if (event.phase != TickEvent.Phase.END) {
@@ -92,10 +88,24 @@ public class CrosshairRenderer {
     }
 
     /**
-     * 在给定 GUI 坐标绘制准星，HUD 使用。实时状态（拉弓张开、点击反馈）会叠加到形状上。
+     * 在给定 GUI 坐标绘制 HUD 准星。实时状态（拉弓张开、点击反馈）会叠加到形状上。
+     *
+     * <p>着色器准星直接以物理帧缓冲中心定位，不受 GUI 分数缩放影响；
+     * 原版准星类型仍按 GUI 坐标绘制。
      */
     public void draw(int drawX, int drawY) {
-        draw(drawX, drawY, true);
+        Minecraft minecraft = minecraft();
+        if (minecraft == null) {
+            return;
+        }
+        if (CrosshairConfig.type == CrosshairType.DEFAULT) {
+            drawVanillaLayer(drawX, drawY);
+            return;
+        }
+        ScaledResolution resolution = new ScaledResolution(minecraft,
+                minecraft.displayWidth, minecraft.displayHeight);
+        drawWithShader(minecraft, minecraft.displayWidth / 2.0F, minecraft.displayHeight / 2.0F,
+                resolution, collectLiveState());
     }
 
     /**
@@ -105,28 +115,19 @@ public class CrosshairRenderer {
      * 不会因为手上拿着弓或刚点过左键而出现额外的间隙。
      */
     public void drawPreview(int drawX, int drawY) {
-        draw(drawX, drawY, false);
-    }
-
-    /**
-     * 唯一实现。{@code live} 决定是否采集实时状态；几何、颜色与缩放换算只有这一份。
-     */
-    private void draw(int drawX, int drawY, boolean live) {
         Minecraft minecraft = minecraft();
         if (minecraft == null) {
             return;
         }
-        ScaledResolution resolution = new ScaledResolution(minecraft,
-                minecraft.displayWidth, minecraft.displayHeight);
-        this.guiScale = Math.max(1, resolution.getScaleFactor());
-        // 着色器用全屏四边形，中心必须按物理像素传。
-        this.originX = drawX;
-        this.originY = drawY;
         if (CrosshairConfig.type == CrosshairType.DEFAULT) {
             drawVanillaLayer(drawX, drawY);
             return;
         }
-        drawWithShader(live ? collectLiveState() : LiveState.REST);
+        ScaledResolution resolution = new ScaledResolution(minecraft,
+                minecraft.displayWidth, minecraft.displayHeight);
+        float scaleX = GuiMetrics.scaleX(minecraft, resolution);
+        float scaleY = GuiMetrics.scaleY(minecraft, resolution);
+        drawWithShader(minecraft, drawX * scaleX, drawY * scaleY, resolution, LiveState.REST);
     }
 
     /** 形状上叠加的动态状态；预览用静态常量的 {@link #REST}。 */
@@ -166,11 +167,14 @@ public class CrosshairRenderer {
      * pixel. GTNH always provides GTNHLib and a GL 4.6 compatible context, so no fallback path
      * exists.
      */
-    private void drawWithShader(LiveState state) {
-        float scale = this.guiScale;
+    private void drawWithShader(Minecraft minecraft, float centreX, float centreY,
+                                ScaledResolution resolution, LiveState state) {
+        float scaleX = GuiMetrics.scaleX(minecraft, resolution);
+        float scaleY = GuiMetrics.scaleY(minecraft, resolution);
+        float scale = (scaleX + scaleY) * 0.5F;
         float halfWidth = Math.max(CrosshairConfig.thickness / 4.0F, 0.05F) * scale / 2.0F;
         CrosshairShaderRenderer.draw(
-                this.guiScale, this.originX * scale, this.originY * scale, halfWidth,
+                scale, centreX, centreY, halfWidth,
                 CrosshairConfig.gap * scale,
                 CrosshairConfig.width * scale, CrosshairConfig.height * scale,
                 CrosshairConfig.outline && CrosshairConfig.outlineThickness > 0.01F
